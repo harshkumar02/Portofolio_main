@@ -10,7 +10,6 @@ import TechStackIcon from "../components/TechStackIcon";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import { Code, Award, Boxes, ExternalLink, Star, GitFork, Github, Loader2, Briefcase, Calendar } from "lucide-react";
-import { useGitHubRepos, useGitHubStats } from "../hooks/useGitHubRepos";
 
 // Experience data (shared with About.jsx)
 const EXPERIENCE = [
@@ -395,14 +394,13 @@ const GitHubStats = ({ stats }) => {
   );
 };
 
-export default function Portfolio() {
+export default function Portfolio({ github }) {
   const [value, setValue] = useState(0);
   const [showAllProjects, setShowAllProjects] = useState(false);
   const [showAllCertificates, setShowAllCertificates] = useState(false);
   const [manualProjects] = useState(MANUAL_PROJECTS);
 
-  const { repos, loading: reposLoading, error: reposError } = useGitHubRepos();
-  const { stats, loading: statsLoading } = useGitHubStats();
+  const { repos, loading: reposLoading, error: reposError, stats } = github;
 
   useEffect(() => {
     AOS.init({ once: false });
@@ -507,7 +505,7 @@ export default function Portfolio() {
 
         <TabPanel value={value} index={0}>
           {/* GitHub Stats */}
-          {!statsLoading && stats && <GitHubStats stats={stats} />}
+          {stats && <GitHubStats stats={stats} />}
 
           {/* Loading State */}
           {reposLoading && (
@@ -520,7 +518,7 @@ export default function Portfolio() {
           {/* Error State */}
           {reposError && !reposLoading && (
             <div className="flex flex-col items-center justify-center min-h-[200px] gap-4">
-              <p className="text-yellow-500">GitHub API rate limited. Showing cached data.</p>
+              <p className="text-yellow-500">{reposError}</p>
             </div>
           )}
 
@@ -698,3 +696,12 @@ export default function Portfolio() {
     </div>
   );
 }
+
+Portfolio.propTypes = {
+  github: PropTypes.shape({
+    repos: PropTypes.array.isRequired,
+    loading: PropTypes.bool.isRequired,
+    error: PropTypes.string,
+    stats: PropTypes.object,
+  }).isRequired,
+};

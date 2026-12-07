@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
-import React, { useState, Suspense, lazy } from 'react';
+import { useCallback, useState, Suspense, lazy } from 'react';
+import { useGitHubRepos } from "./hooks/useGitHubRepos";
 import "./index.css";
 import Home from "./Pages/Home";
 import About from "./Pages/About";
@@ -22,11 +23,14 @@ const PageLoader = () => (
 );
 
 const LandingPage = ({ showWelcome, setShowWelcome }) => {
+  const github = useGitHubRepos();
+  const finishWelcome = useCallback(() => setShowWelcome(false), [setShowWelcome]);
+
   return (
     <>
       <AnimatePresence mode="wait">
         {showWelcome && (
-          <WelcomeScreen onLoadingComplete={() => setShowWelcome(false)} />
+          <WelcomeScreen onLoadingComplete={finishWelcome} />
         )}
       </AnimatePresence>
 
@@ -35,11 +39,9 @@ const LandingPage = ({ showWelcome, setShowWelcome }) => {
           <Navbar />
           <AnimatedBackground />
           <Home />
-          <About />
+          <About projectCount={github.repos.length} />
           <Suspense fallback={<PageLoader />}>
-            <Portfolio />
-          </Suspense>
-          <Suspense fallback={<PageLoader />}>
+            <Portfolio github={github} />
             <ContactPage />
           </Suspense>
           <footer>

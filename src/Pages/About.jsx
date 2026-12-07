@@ -4,7 +4,7 @@ import { FileText, Code, Award, Globe, ArrowUpRight, Sparkles, Server, Database,
 import AOS from "aos";
 import "aos/dist/aos.css";
 import profilePic from '../assets/pic.png';
-import { useGitHubRepos } from '../hooks/useGitHubRepos';
+import PropTypes from 'prop-types';
 
 const Header = memo(() => (
   <div className="text-center lg:mb-8 mb-2 px-[5%]">
@@ -118,13 +118,11 @@ const StatCard = memo(({ icon: Icon, color, value, label, description, animation
 // Page Component
 // =====================
 
-const AboutPage = () => {
-  // Get GitHub repos data for project count
-  const { repos } = useGitHubRepos();
+const AboutPage = ({ projectCount }) => {
 
   // Derived numbers from actual data sources
   const { totalProjects, totalCertificates, YearExperience } = useMemo(() => {
-    const startDate = new Date("2022-02-12");
+    const startDate = new Date("2024-02-12");
     const today = new Date();
     const experience =
       today.getFullYear() -
@@ -132,11 +130,11 @@ const AboutPage = () => {
       (today < new Date(today.getFullYear(), startDate.getMonth(), startDate.getDate()) ? 1 : 0);
 
     return {
-      totalProjects: repos.length, // Count from GitHub API
+      totalProjects: projectCount,
       totalCertificates: 28, // Total certificates added
       YearExperience: experience,
     };
-  }, [repos]);
+  }, [projectCount]);
 
   // AOS init + light re-init on resize
   useEffect(() => {
@@ -226,7 +224,7 @@ const AboutPage = () => {
 
             <div className="flex flex-col lg:flex-row items-center lg:items-start gap-4 lg:gap-4 lg:px-0 w-full">
               <a
-                href="https://drive.google.com/file/d/16vTEuD00yMERguwGaWtVKLqcn3dggHTD/view?usp=sharing"
+                href="https://drive.google.com/file/d/19E54LQmiBEOZDFQ7TUhCyDNnDXklkBeP/view?usp=sharing"
                 className="w-full lg:w-auto"
               >
                 <button
@@ -438,5 +436,7 @@ const AboutPage = () => {
     </div>
   );
 };
+
+AboutPage.propTypes = { projectCount: PropTypes.number.isRequired };
 
 export default memo(AboutPage);

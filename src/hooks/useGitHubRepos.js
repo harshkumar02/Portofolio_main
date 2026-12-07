@@ -1,119 +1,98 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
-const GITHUB_USERNAME = 'harshkumar02';
+const profileUrl = 'https://api.github.com/users/harshkumar02';
+const reposUrl = `${profileUrl}/repos?sort=updated&per_page=100&type=public`;
+const refreshInterval = 30 * 60 * 1000;
+const cacheKey = 'github_portfolio_repos';
+const pending = new Map();
 
-export function useGitHubRepos() {
-  const [repos, setRepos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const fetchRepos = async () => {
-      try {
-        setLoading(true);
-
-        // Fetch user's public repos, sorted by updated date
-        const response = await fetch(
-          `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100&type=public`
-        );
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch repositories');
-        }
-
-        const data = await response.json();
-
-        // Filter out forks and format repos
-        const formattedRepos = data
-          .filter(repo => !repo.fork) // Exclude forked repos
-          .map(repo => ({
-            id: repo.id,
-            title: repo.name,
-            description: repo.description || 'No description available',
-            url: repo.html_url,
-            stars: repo.stargazers_count,
-            forks: repo.forks_count,
-            language: repo.language,
-            topics: repo.topics || [],
-            updatedAt: repo.updated_at,
-            createdAt: repo.created_at,
-          }));
-
-        setRepos(formattedRepos);
-        setError(null);
-      } catch (err) {
-        console.error('GitHub API error:', err);
-        setError('Failed to load repositories');
-        // Fallback to cached data
-        try {
-          const cached = localStorage.getItem('github_repos');
-          if (cached) {
-            setRepos(JSON.parse(cached));
-          }
-        } catch (cacheErr) {
-          console.error('Cache error:', cacheErr);
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchRepos();
-
-    // Cache repos in localStorage
-    const interval = setInterval(fetchRepos, 30 * 60 * 1000); // Refresh every 30 mins
-    return () => clearInterval(interval);
-  }, []);
-
-  return { repos, loading, error };
+// Share requests across overlapping refreshes and React Strict Mode effect replays.
+function fetchGitHub(url) {
+  if (!pending.has(url)) {
+    const request = fetch(url)
+      .then(response => {
+        if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
+        return response.json();
+      })
+      .finally(() => pending.delete(url));
+    pending.set(url, request);
+  }
+  return pending.get(url);
 }
 
-// Hook for fetching GitHub profile stats
-export function useGitHubStats() {
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
+function readCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey));
+    if (Array.isArray(cached?.repos) && Number.isFinite(cached.totalStars)) return cached;
+  } catch {
+    // Storage may be unavailable or contain invalid JSON.
+  }
+  return null;
+}
+
+function summarize(repositories) {
+  return {
+    // Profile stars include forks, while the project grid only shows original work.
+    totalStars: repositories.reduce((sum, repo) => sum + repo.stargazers_count, 0),
+    repos: repositories.filter(repo => !repo.fork).map(repo => ({
+      id: repo.id,
+      title: repo.name,
+      description: repo.description || 'No description available',
+      url: repo.html_url,
+      stars: repo.stargazers_count,
+      forks: repo.forks_count,
+      language: repo.language,
+      topics: repo.topics || [],
+    })),
+  };
+}
+
+export function useGitHubRepos() {
+  const [data, setData] = useState(readCache);
+  const [profile, setProfile] = useState(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const [userRes, reposRes] = await Promise.all([
-          fetch(`https://api.github.com/users/${GITHUB_USERNAME}`),
-          fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&type=public`),
-        ]);
-
-        if (userRes.ok && reposRes.ok) {
-          const userData = await userRes.json();
-          const reposData = await reposRes.json();
-
-          // Calculate total stars
-          const totalStars = reposData.reduce((sum, repo) => sum + repo.stargazers_count, 0);
-
-          // Get language counts
-          const languageCounts = {};
-          reposData.forEach(repo => {
-            if (repo.language) {
-              languageCounts[repo.language] = (languageCounts[repo.language] || 0) + 1;
-            }
-          });
-
-          setStats({
-            publicRepos: userData.public_repos,
-            followers: userData.followers,
-            following: userData.following,
-            totalStars,
-            languageCounts,
-            avatarUrl: userData.avatar_url,
-          });
+    let active = true;
+    function refresh() {
+      fetchGitHub(reposUrl).then(summarize).then(result => {
+        if (!active) return;
+        setData(result);
+        setFailed(false);
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(result));
+        } catch {
+          // Keep live results even when the browser blocks storage.
         }
-      } catch (err) {
-        console.error('GitHub stats error:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
+      }).catch(() => {
+        if (active) setFailed(true);
+      });
 
-    fetchStats();
+      fetchGitHub(profileUrl).then(result => {
+        if (active) setProfile(result);
+      }).catch(() => {
+        // Profile statistics are optional. Keep the project list available.
+      });
+    }
+
+    refresh();
+    const timer = setInterval(refresh, refreshInterval);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
   }, []);
 
-  return { stats, loading };
+  return {
+    repos: data?.repos ?? [],
+    loading: !data && !failed,
+    error: failed
+      ? data ? 'GitHub is unavailable. Showing previously loaded projects.' : 'Unable to load GitHub projects.'
+      : null,
+    stats: profile && data ? {
+      publicRepos: profile.public_repos,
+      followers: profile.followers,
+      totalStars: data.totalStars,
+    } : null,
+  };
 }

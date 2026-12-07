@@ -9,19 +9,24 @@ const ContactPage = () => {
         AOS.init({
             once: false,
         });
+        // Direct links can arrive before the welcome screen and lazy sections finish.
+        if (window.location.hash === "#Contact") {
+            document.getElementById("Contact")?.scrollIntoView({ behavior: "instant" });
+        }
     }, []);
 
     return (
-        <div className="min-h-screen bg-gray-900 text-white flex flex-col items-center justify-center p-5">
+        <section id="Contact" aria-labelledby="contact-heading" className="min-h-screen bg-gray-900 text-white flex flex-col items-center justify-center p-5">
             {/* Header Section */}
             <div className="text-center mb-12">
-                <h1
+                <h2
+                    id="contact-heading"
                     data-aos="fade-down"
                     data-aos-duration="1000"
                     className="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-blue-500"
                 >
                     Contact Me
-                </h1>
+                </h2>
                 <p
                     data-aos="fade-up"
                     data-aos-duration="1100"
@@ -29,7 +34,7 @@ const ContactPage = () => {
                 >
                     I'm always open to discussing new projects, creative ideas, or
                     opportunities to be part of your vision. Feel free to connect with me
-                    through the form below or via my social links!
+                    via my social links!
                 </p>
             </div>
 
@@ -50,7 +55,7 @@ const ContactPage = () => {
                 </p>
                 <SocialLinks />
             </div>
-        </div>
+        </section>
     );
 };
 

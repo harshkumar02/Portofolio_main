@@ -25,14 +25,14 @@ const MainTitle = memo(() => (
       <span className="relative inline-block">
         <span className="absolute -inset-2 bg-gradient-to-r from-[#0A66C2] to-[#ffffff] blur-2xl opacity-20"></span>
         <span className="relative bg-gradient-to-r from-white via-blue-100 to-blue-200 bg-clip-text text-transparent">
-          Frontend
+          Presales
         </span>
       </span>
       <br />
       <span className="relative inline-block mt-2">
         <span className="absolute -inset-2 bg-gradient-to-r from-[#0A66C2] to-[#ffffff] blur-2xl opacity-20"></span>
         <span className="relative bg-gradient-to-r from-[#0A66C2] to-[#ffffff] bg-clip-text text-transparent">
-          Developer
+          Engineer
         </span>
       </span>
     </h1>
@@ -46,8 +46,7 @@ const TechStack = memo(({ tech }) => (
 ));
 
 const CTAButton = memo(({ href, text, icon: Icon }) => (
-  <a href={href}>
-    <button className="group relative w-[160px]">
+  <a href={href} className="group relative block w-[160px]">
       <div className="absolute -inset-0.5 bg-gradient-to-r from-[#4f52c9] to-[#8644c5] rounded-xl opacity-50 blur-md group-hover:opacity-90 transition-all duration-700"></div>
       <div className="relative h-11 bg-[#000000] backdrop-blur-xl rounded-lg border border-white/10 leading-none overflow-hidden">
         <div className="absolute inset-0 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 bg-gradient-to-r from-[#4f52c9]/20 to-[#8644c5]/20"></div>
@@ -58,7 +57,6 @@ const CTAButton = memo(({ href, text, icon: Icon }) => (
           <Icon className={`w-4 h-4 text-gray-200 ${text === 'Contact' ? 'group-hover:translate-x-1' : 'group-hover:rotate-45'} transform transition-all duration-300 z-10`} />
         </span>
       </div>
-    </button>
   </a>
 ));
 
@@ -77,12 +75,12 @@ const SocialLink = memo(({ icon: Icon, link }) => (
 const TYPING_SPEED = 100;
 const ERASING_SPEED = 50;
 const PAUSE_DURATION = 2000;
-const WORDS = ["Software Developer", "Tech Enthusiast"];
+const WORDS = ["Presales Consultant", "OT Security Specialist" , "Presales Engineer"];
 const TECH_STACK = ["C#", ".NET", "MySQL", "Python"];
 const SOCIAL_LINKS = [
   { icon: Github, link: "https://github.com/harshkumar02" },
   { icon: Linkedin, link: "https://www.linkedin.com/in/harshkumar1002/" },
-  { icon: Instagram, link: "https://www.instagram.com/itsharshkr__" }
+ // { icon: Instagram, link: "https://www.instagram.com/itsharshkr__" }
 ];
 
 const Home = () => {
@@ -183,7 +181,9 @@ const Home = () => {
                 <p className="text-base md:text-lg text-gray-400 max-w-xl leading-relaxed font-light"
                   data-aos="fade-up"
                   data-aos-delay="1000">
-                  "A ship is safe in harbor, but that's not what ships are for." - John A. Shedd. I'm a passionate frontend developer eager to set sail on new challenges and explore the vast ocean of technology. Let's connect and create something amazing together!
+                  <q>A ship is safe in harbor, but that’s not what ships are for.</q> — John A. Shedd
+                  <br />
+                  I’m Harsh Kumar, an OT security consultant and presales engineer. I help organizations assess risks to industrial control systems and choose security solutions that fit their operations.
                 </p>
 
                 {/* Tech Stack */}
